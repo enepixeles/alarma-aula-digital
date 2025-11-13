@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Alerta para Clases SENCE</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: #f0f2f5;
+            color: #333;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            text-align: center;
+        }
+        .container {
+            background-color: white;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            max-width: 400px;
+        }
+        h1 {
+            color: #0056b3;
+            margin-bottom: 20px;
+        }
+        #timer {
+            font-size: 4rem;
+            font-weight: bold;
+            color: #333;
+            margin: 20px 0;
+        }
+        .buttons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        button, .sence-button {
+            padding: 12px 25px;
+            font-size: 16px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.3s, transform 0.2s;
+            text-decoration: none;
+            display: inline-block;
+        }
+        button:hover {
+            transform: translateY(-2px);
+        }
+        #startButton {
+            background-color: #28a745;
+            color: white;
+        }
+        #startButton:hover {
+            background-color: #218838;
+        }
+        #resetButton {
+            background-color: #ffc107;
+            color: #333;
+        }
+        #resetButton:hover {
+            background-color: #e0a800;
+        }
+        .sence-button {
+            background-color: #007bff;
+            color: white;
+        }
+        .sence-button:hover {
+            background-color: #0056b3;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Alerta para Actualizar SENCE</h1>
+    <p>El reloj te avisará cuando pasen 25 minutos.</p>
+    <div id="timer">25:00</div>
+    <div class="buttons">
+        <button id="startButton">Iniciar</button>
+        <button id="resetButton">Reiniciar</button>
+    </div>
+    <div style="margin-top: 30px;">
+        <a href="https://auladigital.sence.cl/" target="_blank" class="sence-button">
+            Abrir Aula Digital
+        </a>
+    </div>
+</div>
+
+<audio id="alertSound" src="https://www.soundjay.com/buttons/sounds/button-7.mp3" preload="auto"></audio>
+
+<script>
+    const TIME_LIMIT = 25 * 60; // 25 minutos en segundos
+    let timePassed = 0;
+    let timeLeft = TIME_LIMIT;
+    let timerInterval = null;
+
+    const timerElement = document.getElementById('timer');
+    const startButton = document.getElementById('startButton');
+    const resetButton = document.getElementById('resetButton');
+    const alertSound = document.getElementById('alertSound');
+
+    function formatTime(time) {
+        const minutes = Math.floor(time / 60);
+        let seconds = time % 60;
+        if (seconds < 10) {
+            seconds = `0${seconds}`;
+        }
+        return `${minutes}:${seconds}`;
+    }
+
+    function startTimer() {
+        if (timerInterval) return; // Evita iniciar múltiples contadores
+
+        timerInterval = setInterval(() => {
+            timePassed += 1;
+            timeLeft = TIME_LIMIT - timePassed;
+            timerElement.textContent = formatTime(timeLeft);
+
+            if (timeLeft <= 0) {
+                clearInterval(timerInterval);
+                timerElement.textContent = "¡Actualizar!";
+                alertSound.play();
+                alert("¡Es hora de actualizar la página de SENCE!");
+            }
+        }, 1000);
+    }
+    
+    function resetTimer() {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        timePassed = 0;
+        timeLeft = TIME_LIMIT;
+        timerElement.textContent = formatTime(timeLeft);
+    }
+
+    startButton.addEventListener('click', startTimer);
+    resetButton.addEventListener('click', resetTimer);
+
+</script>
+
+</body>
+</html>
